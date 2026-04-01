@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ExitIQ — AI Due Diligence for Business Acquisitions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* ===== RESET & TOKENS ===== */
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#09101f;--bg2:#0f1829;--bg3:#162035;
+  --card:#1a2740;--card2:#1f2e4a;--card3:#243354;
+  --accent:#3b82f6;--accent2:#60a5fa;--accent-dim:rgba(59,130,246,0.15);
+  --green:#10b981;--green-dim:rgba(16,185,129,0.12);
+  --red:#ef4444;--red-dim:rgba(239,68,68,0.12);
+  --orange:#f59e0b;--orange-dim:rgba(245,158,11,0.12);
+  --purple:#8b5cf6;--purple-dim:rgba(139,92,246,0.12);
+  --text:#e2e8f0;--muted:#94a3b8;--subtle:#64748b;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --shadow:0 4px 24px rgba(0,0,0,0.4);
+  --radius:14px;--radius-sm:8px;--radius-lg:20px;
+}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;min-height:100vh;overflow-x:hidden;}
+a{color:inherit;text-decoration:none;}
+button{font-family:inherit;}
+input,select,textarea{font-family:inherit;}
+
+/* ===== NAV ===== */
+#nav{position:fixed;top:0;left:0;right:0;z-index:200;height:62px;display:flex;align-items:center;
+  backdrop-filter:blur(16px);background:rgba(9,16,31,0.88);border-bottom:1px solid var(--border);}
+.nav-inner{width:100%;max-width:1240px;margin:0 auto;padding:0 2rem;display:flex;align-items:center;justify-content:space-between;}
+.logo{font-size:1.2rem;font-weight:900;letter-spacing:-0.5px;cursor:pointer;display:flex;align-items:center;gap:0.4rem;}
+.logo-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block;}
+.logo em{font-style:normal;color:var(--accent2);}
+.nav-links{display:flex;align-items:center;gap:1.5rem;}
+.nav-link{color:var(--muted);font-size:0.875rem;font-weight:500;cursor:pointer;transition:color 0.2s;border:none;background:none;padding:0;}
+.nav-link:hover{color:var(--text);}
+.nav-cta{background:var(--accent);color:#fff;padding:0.45rem 1.1rem;border-radius:var(--radius-sm);font-size:0.85rem;font-weight:700;
+  border:none;cursor:pointer;transition:all 0.2s;}
+.nav-cta:hover{background:#2563eb;transform:translateY(-1px);}
+.nav-deals-badge{background:var(--card2);border:1px solid var(--border2);color:var(--accent2);padding:0.35rem 0.8rem;
+  border-radius:var(--radius-sm);font-size:0.8rem;font-weight:600;cursor:pointer;transition:all 0.2s;}
+.nav-deals-badge:hover{background:var(--card3);}
+
+/* ===== APP CONTAINER ===== */
+#app{padding-top:62px;}
+
+/* ===== SECTIONS ===== */
+.section{padding:80px 2rem;max-width:1240px;margin:0 auto;}
+.section-sm{padding:56px 2rem;max-width:1240px;margin:0 auto;}
+.page-full{min-height:calc(100vh - 62px);}
+
+/* ===== TYPOGRAPHY ===== */
+.eyebrow{font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--accent2);margin-bottom:0.75rem;}
+.h1{font-size:clamp(2.4rem,5vw,3.8rem);font-weight:900;line-height:1.08;letter-spacing:-2px;}
+.h2{font-size:clamp(1.8rem,3vw,2.6rem);font-weight:800;line-height:1.12;letter-spacing:-1px;}
+.h3{font-size:1.1rem;font-weight:700;letter-spacing:-0.3px;}
+.lead{font-size:1.1rem;color:var(--muted);line-height:1.75;}
+.grad{background:linear-gradient(135deg,#60a5fa 0%,#818cf8 50%,#a78bfa 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+/* ===== BUTTONS ===== */
+.btn{display:inline-flex;align-items:center;gap:0.5rem;font-weight:700;border:none;cursor:pointer;
+  transition:all 0.18s;border-radius:10px;font-size:0.925rem;}
+.btn-lg{padding:0.9rem 2rem;font-size:1rem;}
+.btn-sm{padding:0.5rem 1rem;font-size:0.825rem;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:hover{background:#2563eb;transform:translateY(-1px);box-shadow:0 8px 24px rgba(59,130,246,0.3);}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border2);}
+.btn-ghost:hover{background:rgba(255,255,255,0.04);border-color:rgba(255,255,255,0.2);}
+.btn-success{background:var(--green);color:#fff;}
+.btn-success:hover{background:#059669;}
+.btn-danger{background:var(--red);color:#fff;}
+
+/* ===== CARDS ===== */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);}
+.card-p{padding:1.5rem;}
+.card-hover{transition:transform 0.2s,border-color 0.2s,box-shadow 0.2s;cursor:pointer;}
+.card-hover:hover{transform:translateY(-3px);border-color:var(--border2);box-shadow:var(--shadow);}
+
+/* ===== BADGE ===== */
+.badge{display:inline-flex;align-items:center;gap:0.4rem;padding:0.3rem 0.8rem;border-radius:999px;font-size:0.75rem;font-weight:700;}
+.badge-blue{background:var(--accent-dim);color:var(--accent2);border:1px solid rgba(59,130,246,0.25);}
+.badge-green{background:var(--green-dim);color:#6ee7b7;border:1px solid rgba(16,185,129,0.25);}
+.badge-red{background:var(--red-dim);color:#fca5a5;border:1px solid rgba(239,68,68,0.25);}
+.badge-orange{background:var(--orange-dim);color:#fcd34d;border:1px solid rgba(245,158,11,0.25);}
+.badge-purple{background:var(--purple-dim);color:#c4b5fd;border:1px solid rgba(139,92,246,0.25);}
+
+/* ===== HERO ===== */
+#hero{min-height:calc(100vh - 62px);display:flex;align-items:center;position:relative;overflow:hidden;}
+.hero-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:900px;height:700px;background:radial-gradient(ellipse,rgba(59,130,246,0.1) 0%,transparent 65%);pointer-events:none;}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;width:100%;max-width:1240px;margin:0 auto;padding:80px 2rem;}
+.hero-left{position:relative;z-index:1;}
+.hero-title{margin:1rem 0 1.5rem;}
+.hero-ctas{display:flex;gap:1rem;flex-wrap:wrap;margin-top:2rem;}
+.hero-proof{display:flex;gap:2.5rem;margin-top:2.5rem;padding-top:2rem;border-top:1px solid var(--border);}
+.hero-stat-num{font-size:1.9rem;font-weight:900;line-height:1;}
+.hero-stat-label{font-size:0.75rem;color:var(--muted);margin-top:0.2rem;line-height:1.4;}
+
+/* Hero visual card */
+.hero-card{background:var(--card);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:1.75rem;
+  box-shadow:0 32px 80px rgba(0,0,0,0.6);position:relative;z-index:1;}
+.hc-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem;}
+.hc-biz h3{font-size:0.975rem;font-weight:700;}
+.hc-biz p{font-size:0.75rem;color:var(--muted);margin-top:0.2rem;}
+.hc-score{text-align:center;}
+.hc-score-num{font-size:2rem;font-weight:900;color:var(--green);line-height:1;}
+.hc-score-label{font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;}
+.hc-metrics{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1.25rem;}
+.hc-metric{background:var(--bg3);border-radius:var(--radius-sm);padding:0.7rem 0.85rem;}
+.hc-metric .lbl{font-size:0.67rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;}
+.hc-metric .val{font-size:1.05rem;font-weight:800;margin-top:0.2rem;}
+.hc-metric .sub{font-size:0.67rem;color:var(--accent2);margin-top:0.15rem;}
+.hc-flags{display:flex;flex-direction:column;gap:0.5rem;}
+.hc-flag{display:flex;align-items:center;gap:0.55rem;font-size:0.78rem;padding:0.45rem 0.7rem;border-radius:var(--radius-sm);}
+.hc-flag.r{background:var(--red-dim);color:#fca5a5;border:1px solid rgba(239,68,68,0.2);}
+.hc-flag.g{background:var(--green-dim);color:#6ee7b7;border:1px solid rgba(16,185,129,0.2);}
+.hc-flag.o{background:var(--orange-dim);color:#fcd34d;border:1px solid rgba(245,158,11,0.2);}
+.hc-flag-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.hc-flag.r .hc-flag-dot{background:var(--red);}
+.hc-flag.g .hc-flag-dot{background:var(--green);}
+.hc-flag.o .hc-flag-dot{background:var(--orange);}
+
+/* ===== HOW IT WORKS ===== */
+.steps-row{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;margin-top:3rem;}
+.step-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:2rem;}
+.step-num{width:36px;height:36px;border-radius:50%;background:var(--accent-dim);border:1px solid rgba(59,130,246,0.3);
+  display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--accent2);font-size:0.85rem;margin-bottom:1.1rem;}
+.step-card h3{font-size:1rem;font-weight:700;margin-bottom:0.5rem;}
+.step-card p{font-size:0.875rem;color:var(--muted);line-height:1.65;}
+
+/* ===== WIZARD ===== */
+.wizard-wrap{max-width:860px;margin:0 auto;}
+.wizard-progress{display:flex;align-items:center;margin-bottom:2.5rem;}
+.wp-step{display:flex;align-items:center;gap:0.6rem;font-size:0.82rem;font-weight:600;color:var(--subtle);}
+.wp-step.active{color:var(--text);}
+.wp-step.done{color:var(--green);}
+.wp-dot{width:28px;height:28px;border-radius:50%;border:2px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:800;flex-shrink:0;transition:all 0.3s;}
+.wp-step.active .wp-dot{border-color:var(--accent);background:var(--accent);color:#fff;}
+.wp-step.done .wp-dot{border-color:var(--green);background:var(--green);color:#fff;}
+.wp-line{flex:1;height:1px;background:var(--border);margin:0 0.75rem;}
+.wp-line.done{background:var(--green);}
+
+.wizard-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;}
+.wizard-header{padding:2rem 2rem 1.25rem;border-bottom:1px solid var(--border);}
+.wizard-header h2{font-size:1.25rem;font-weight:800;margin-bottom:0.3rem;}
+.wizard-header p{font-size:0.875rem;color:var(--muted);}
+.wizard-body{padding:2rem;}
+.wizard-footer{padding:1.25rem 2rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;}
+.form-full{grid-column:1/-1;}
+.fld{display:flex;flex-direction:column;gap:0.4rem;}
+.fld label{font-size:0.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;}
+.fld input,.fld select,.fld textarea{background:var(--bg3);border:1px solid var(--border2);color:var(--text);
+  padding:0.7rem 0.9rem;border-radius:var(--radius-sm);font-size:0.9rem;outline:none;transition:border-color 0.2s;width:100%;}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--accent);background:var(--bg2);}
+.fld select option{background:var(--bg2);}
+.fld textarea{resize:vertical;min-height:80px;}
+.fld-hint{font-size:0.73rem;color:var(--subtle);}
+
+/* Risk toggles */
+.risk-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-top:0.5rem;}
+.risk-toggle{display:flex;align-items:center;gap:0.75rem;background:var(--bg3);border:1px solid var(--border2);
+  border-radius:var(--radius-sm);padding:0.75rem 1rem;cursor:pointer;transition:all 0.2s;user-select:none;}
+.risk-toggle input{display:none;}
+.risk-toggle-box{width:18px;height:18px;border-radius:4px;border:2px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s;font-size:0.7rem;}
+.risk-toggle.checked{border-color:rgba(239,68,68,0.35);background:var(--red-dim);}
+.risk-toggle.checked .risk-toggle-box{background:var(--red);border-color:var(--red);color:#fff;}
+.risk-toggle-text{font-size:0.82rem;font-weight:500;line-height:1.35;}
+
+/* ===== LOADING ===== */
+.loading-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4rem 2rem;gap:1.5rem;}
+.spinner{width:48px;height:48px;border:3px solid var(--border);border-top-color:var(--accent);
+  border-radius:50%;animation:spin 0.75s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-steps-list{display:flex;flex-direction:column;gap:0.5rem;width:100%;max-width:320px;}
+.ls-item{display:flex;align-items:center;gap:0.6rem;font-size:0.82rem;color:var(--subtle);transition:color 0.3s;}
+.ls-item.done{color:var(--green);}
+.ls-item.active{color:var(--text);}
+.ls-icon{width:16px;height:16px;border-radius:50%;background:var(--border);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:0.6rem;transition:all 0.3s;}
+.ls-item.done .ls-icon{background:var(--green);color:#fff;}
+.ls-item.active .ls-icon{background:var(--accent);animation:pulse-ring 1s infinite;}
+@keyframes pulse-ring{0%,100%{box-shadow:0 0 0 0 rgba(59,130,246,0.4);}50%{box-shadow:0 0 0 6px rgba(59,130,246,0);}}
+
+/* ===== REPORT ===== */
+.report-wrap{max-width:980px;margin:0 auto;}
+.report-header{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:2rem;margin-bottom:1.5rem;}
+.rh-top{display:flex;justify-content:space-between;align-items:flex-start;}
+.rh-biz h1{font-size:1.5rem;font-weight:900;margin-bottom:0.3rem;}
+.rh-biz p{font-size:0.875rem;color:var(--muted);}
+.rh-score-wrap{text-align:center;}
+.rh-score{font-size:3.5rem;font-weight:900;line-height:1;}
+.rh-score-label{font-size:0.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-top:0.2rem;}
+.rh-meta{display:flex;gap:2rem;margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid var(--border);flex-wrap:wrap;}
+.rh-meta-item{display:flex;flex-direction:column;gap:0.2rem;}
+.rh-meta-item .k{font-size:0.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;}
+.rh-meta-item .v{font-size:1rem;font-weight:700;}
+
+.report-grid{display:grid;grid-template-columns:2fr 1fr;gap:1.5rem;}
+.report-col{display:flex;flex-direction:column;gap:1.5rem;}
+.r-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);}
+.r-card-head{padding:1.1rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.r-card-head h3{font-size:0.8rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.7px;}
+.r-card-body{padding:1.5rem;}
+.r-card-body-sm{padding:1.1rem 1.5rem;}
+
+/* Verdict */
+.verdict-block{border-radius:var(--radius-sm);padding:1.25rem;}
+.verdict-block.pass{background:var(--green-dim);border:1px solid rgba(16,185,129,0.25);}
+.verdict-block.caution{background:var(--orange-dim);border:1px solid rgba(245,158,11,0.25);}
+.verdict-block.fail{background:var(--red-dim);border:1px solid rgba(239,68,68,0.25);}
+.verdict-icon{font-size:1.4rem;margin-bottom:0.5rem;}
+.verdict-title{font-size:1rem;font-weight:800;margin-bottom:0.4rem;}
+.verdict-text{font-size:0.85rem;color:var(--muted);line-height:1.65;}
+
+/* Score bars */
+.score-bars{display:flex;flex-direction:column;gap:0.75rem;}
+.sb-row{display:grid;grid-template-columns:130px 1fr 32px;align-items:center;gap:0.75rem;}
+.sb-label{font-size:0.8rem;color:var(--muted);}
+.sb-track{height:7px;background:rgba(255,255,255,0.06);border-radius:999px;overflow:hidden;}
+.sb-fill{height:100%;border-radius:999px;transition:width 1.2s cubic-bezier(0.4,0,0.2,1);}
+.sb-val{font-size:0.8rem;font-weight:700;text-align:right;}
+
+/* Valuation */
+.val-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0.75rem;}
+.val-box{background:var(--bg3);border-radius:var(--radius-sm);padding:1rem;text-align:center;}
+.val-box.highlight{border:1px solid rgba(59,130,246,0.35);}
+.val-box .vk{font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;}
+.val-box .vv{font-size:1.35rem;font-weight:900;margin:0.3rem 0;}
+.val-box .vs{font-size:0.68rem;color:var(--subtle);}
+.val-note{margin-top:1rem;font-size:0.82rem;color:var(--muted);line-height:1.6;
+  background:var(--bg3);border-radius:var(--radius-sm);padding:0.85rem;}
+
+/* Flags */
+.flags-list{display:flex;flex-direction:column;gap:0.5rem;}
+.flag-item{display:flex;align-items:flex-start;gap:0.65rem;padding:0.65rem 0.85rem;border-radius:var(--radius-sm);font-size:0.82rem;line-height:1.45;}
+.flag-item.r{background:var(--red-dim);border:1px solid rgba(239,68,68,0.2);color:#fca5a5;}
+.flag-item.g{background:var(--green-dim);border:1px solid rgba(16,185,129,0.2);color:#6ee7b7;}
+.flag-item.o{background:var(--orange-dim);border:1px solid rgba(245,158,11,0.2);color:#fcd34d;}
+.flag-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+.flag-item.r .flag-dot{background:var(--red);}
+.flag-item.g .flag-dot{background:var(--green);}
+.flag-item.o .flag-dot{background:var(--orange);}
+
+/* Chart */
+.chart-wrap{height:200px;position:relative;}
+
+/* Questions */
+.q-list{display:flex;flex-direction:column;gap:0.6rem;}
+.q-item{display:flex;gap:0.65rem;align-items:flex-start;font-size:0.85rem;line-height:1.55;padding:0.5rem 0;border-bottom:1px solid var(--border);}
+.q-item:last-child{border-bottom:none;}
+.q-num{min-width:22px;height:22px;border-radius:50%;background:var(--accent-dim);color:var(--accent2);
+  font-size:0.7rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+
+/* Comps */
+.comp-table{width:100%;border-collapse:collapse;}
+.comp-table th{font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;
+  padding:0.5rem 0.75rem;text-align:left;border-bottom:1px solid var(--border);}
+.comp-table td{padding:0.65rem 0.75rem;font-size:0.82rem;border-bottom:1px solid var(--border);}
+.comp-table tr:last-child td{border-bottom:none;}
+.comp-table tr:hover td{background:rgba(255,255,255,0.02);}
+
+/* Risk radar mini */
+.risk-items{display:flex;flex-direction:column;gap:0.5rem;}
+.risk-item{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0.75rem;font-size:0.8rem;}
+.risk-bar-wrap{height:4px;background:rgba(255,255,255,0.06);border-radius:999px;overflow:hidden;flex:1;}
+.risk-bar-fill{height:100%;border-radius:999px;}
+
+/* ===== DASHBOARD ===== */
+.dash-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:2rem;}
+.deals-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.25rem;}
+.deal-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  overflow:hidden;cursor:pointer;transition:all 0.2s;}
+.deal-card:hover{transform:translateY(-3px);border-color:var(--border2);box-shadow:var(--shadow);}
+.deal-card-top{padding:1.25rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start;}
+.deal-name{font-size:0.95rem;font-weight:700;margin-bottom:0.2rem;}
+.deal-industry{font-size:0.75rem;color:var(--muted);}
+.deal-score-pill{font-size:1.1rem;font-weight:900;min-width:40px;text-align:center;}
+.deal-card-bottom{padding:1rem 1.25rem;display:flex;justify-content:space-between;align-items:center;}
+.deal-meta{display:flex;gap:1.25rem;}
+.deal-meta-item .k{font-size:0.67rem;color:var(--subtle);text-transform:uppercase;letter-spacing:0.4px;}
+.deal-meta-item .v{font-size:0.875rem;font-weight:700;margin-top:0.1rem;}
+.deal-date{font-size:0.72rem;color:var(--subtle);}
+.empty-dash{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5rem 2rem;
+  gap:1rem;text-align:center;color:var(--muted);}
+.empty-icon{font-size:3rem;}
+
+/* ===== PRICING ===== */
+.pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3rem;}
+.price-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:2rem;position:relative;}
+.price-card.featured{border-color:var(--accent);}
+.featured-badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);
+  background:var(--accent);color:#fff;padding:0.25rem 1rem;border-radius:999px;font-size:0.72rem;font-weight:700;white-space:nowrap;}
+.price-tier{font-size:0.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:0.75rem;}
+.price-amount{font-size:2.75rem;font-weight:900;letter-spacing:-1.5px;line-height:1;}
+.price-amount span{font-size:1rem;font-weight:400;color:var(--muted);}
+.price-desc{font-size:0.85rem;color:var(--muted);margin:0.75rem 0 1.5rem;line-height:1.55;}
+.price-features{list-style:none;display:flex;flex-direction:column;gap:0.55rem;margin-bottom:2rem;}
+.price-features li{display:flex;align-items:flex-start;gap:0.55rem;font-size:0.85rem;line-height:1.45;}
+.pf-check{color:var(--green);font-weight:700;flex-shrink:0;}
+
+/* ===== SOCIAL PROOF ===== */
+.proof-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-top:2.5rem;}
+.proof-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;}
+.proof-stars{color:var(--orange);font-size:0.85rem;margin-bottom:0.75rem;}
+.proof-text{font-size:0.875rem;color:var(--muted);line-height:1.65;font-style:italic;margin-bottom:1rem;}
+.proof-author{font-size:0.85rem;font-weight:700;}
+.proof-role{font-size:0.75rem;color:var(--muted);}
+
+/* ===== FOOTER ===== */
+#footer{border-top:1px solid var(--border);padding:2rem;}
+.footer-inner{max-width:1240px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;}
+.footer-links{display:flex;gap:1.5rem;}
+.footer-links a{font-size:0.8rem;color:var(--muted);transition:color 0.2s;}
+.footer-links a:hover{color:var(--text);}
+.footer-copy{font-size:0.78rem;color:var(--subtle);}
+
+/* ===== PRINT ===== */
+@media print{
+  #nav,#footer,.no-print{display:none!important;}
+  #app{padding-top:0;}
+  body{background:#fff;color:#000;}
+  .r-card,.report-header{border:1px solid #e2e8f0;background:#fff;}
+  .flag-item.r{background:#fee2e2;color:#991b1b;}
+  .flag-item.g{background:#d1fae5;color:#065f46;}
+  .flag-item.o{background:#fef3c7;color:#92400e;}
+  .verdict-block.pass{background:#d1fae5;}
+  .verdict-block.caution{background:#fef3c7;}
+  .verdict-block.fail{background:#fee2e2;}
+  .grad{-webkit-text-fill-color:#1e40af;}
+  .report-grid{grid-template-columns:1fr!important;}
+  .chart-wrap{height:160px;}
+}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:960px){
+  .hero-grid{grid-template-columns:1fr;gap:2rem;}
+  .hero-card{display:none;}
+  .steps-row,.pricing-grid,.proof-grid{grid-template-columns:1fr;}
+  .report-grid{grid-template-columns:1fr;}
+  .form-grid{grid-template-columns:1fr;}
+  .form-grid-3{grid-template-columns:1fr 1fr;}
+  .val-grid{grid-template-columns:repeat(3,1fr);}
+  .risk-grid{grid-template-columns:1fr;}
+  .nav-links .nav-link:not(.nav-cta):not(.nav-deals-badge){display:none;}
+}
+@media(max-width:600px){
+  .section,.section-sm{padding:48px 1.25rem;}
+  .h1{font-size:2rem;}
+  .form-grid-3{grid-template-columns:1fr;}
+  .val-grid{grid-template-columns:1fr 1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-inner">
+    <div class="logo" onclick="showView('landing')">
+      <span class="logo-dot"></span>Exit<em>IQ</em>
+    </div>
+    <div class="nav-links">
+      <button class="nav-link" onclick="showView('landing')">How It Works</button>
+      <button class="nav-link" onclick="showView('wizard')">Analyze a Deal</button>
+      <button class="nav-link" onclick="showView('pricing')">Pricing</button>
+      <button class="nav-deals-badge" id="nav-deals-btn" onclick="showView('dashboard')">
+        My Deals (<span id="nav-deals-count">0</span>)
+      </button>
+      <button class="nav-cta btn" onclick="showView('wizard')">Analyze Free →</button>
+    </div>
+  </div>
+</nav>
+
+<!-- APP -->
+<div id="app"></div>
+
+<!-- FOOTER -->
+<footer id="footer">
+  <div class="footer-inner">
+    <div class="logo">Exit<em style="color:var(--accent2);font-style:normal;">IQ</em></div>
+    <div class="footer-links">
+      <a href="#">About</a><a href="#">Privacy</a><a href="#">Terms</a><a href="#">hello@exitiq.io</a>
+    </div>
+    <div class="footer-copy">© 2026 ExitIQ · Not financial or legal advice.</div>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   STATE & STORAGE
+   ============================================================ */
+const DB_KEY = 'exitiq_deals_v2';
+let deals = JSON.parse(localStorage.getItem(DB_KEY) || '[]');
+let currentView = 'landing';
+let wizardStep = 1;
+let wizardData = {};
+let activeDealId = null;
+let chartInstances = {};
+
+function saveDeals() { localStorage.setItem(DB_KEY, JSON.stringify(deals)); }
+function updateNavCount() {
+  document.getElementById('nav-deals-count').textContent = deals.length;
+}
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function $(id) { return document.getElementById(id); }
+function app() { return $('app'); }
+function fmt(n) {
+  if (!n && n !== 0) return '—';
+  if (n >= 1000000) return '$' + (n/1e6).toFixed(n >= 10e6 ? 1 : 2) + 'M';
+  if (n >= 1000) return '$' + Math.round(n/1000) + 'K';
+  return '$' + n.toLocaleString();
+}
+function fmtPct(n) { return (n >= 0 ? '+' : '') + n.toFixed(1) + '%'; }
+function scoreColor(s) {
+  if (s >= 70) return 'var(--green)';
+  if (s >= 50) return 'var(--orange)';
+  return 'var(--red)';
+}
+function scoreLabel(s) {
+  if (s >= 80) return 'Strong Buy';
+  if (s >= 65) return 'Proceed w/ Diligence';
+  if (s >= 50) return 'High Caution';
+  return 'Do Not Proceed';
+}
+function scoreBadgeClass(s) {
+  if (s >= 70) return 'badge-green';
+  if (s >= 50) return 'badge-orange';
+  return 'badge-red';
+}
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+const INDUSTRIES = {
+  hvac:      { label:'HVAC / Home Services',    low:2.8, mid:3.6, high:4.8 },
+  plumbing:  { label:'Plumbing / Electrical',   low:2.5, mid:3.4, high:4.5 },
+  landscaping:{ label:'Landscaping',            low:2.2, mid:3.0, high:4.0 },
+  cleaning:  { label:'Cleaning Services',       low:2.0, mid:2.8, high:3.8 },
+  restaurant:{ label:'Restaurant / Food',       low:1.5, mid:2.5, high:3.5 },
+  retail:    { label:'Retail / E-commerce',     low:2.0, mid:2.8, high:3.8 },
+  auto:      { label:'Auto Services',           low:2.2, mid:3.0, high:4.2 },
+  medical:   { label:'Medical / Dental',        low:3.5, mid:5.0, high:7.0 },
+  logistics: { label:'Trucking / Logistics',    low:2.5, mid:3.5, high:5.0 },
+  construction:{ label:'Construction',          low:2.5, mid:3.5, high:4.8 },
+  saas:      { label:'SaaS / Software',         low:4.0, mid:7.0, high:14.0 },
+  staffing:  { label:'Staffing / Recruiting',   low:2.0, mid:3.0, high:4.5 },
+  other:     { label:'Other Services',          low:2.5, mid:3.3, high:4.5 }
+};
+
+const COMPS = {
+  hvac: [
+    {name:'AZ HVAC Pro LLC', rev:'$1.6M', ebitda:'$241K', mult:'3.8x', price:'$915K'},
+    {name:'Desert Air Systems', rev:'$2.1M', ebitda:'$315K', mult:'3.5x', price:'$1.1M'},
+    {name:'Valley Comfort Co.', rev:'$980K', ebitda:'$147K', mult:'4.1x', price:'$603K'},
+  ],
+  logistics: [
+    {name:'Southwest Route LLC', rev:'$3.2M', ebitda:'$420K', mult:'3.3x', price:'$1.39M'},
+    {name:'Phoenix Freight Partners', rev:'$1.8M', ebitda:'$270K', mult:'3.7x', price:'$999K'},
+    {name:'Desert Delivery Inc.', rev:'$4.5M', ebitda:'$560K', mult:'4.0x', price:'$2.24M'},
+  ],
+  restaurant: [
+    {name:'Mesa Bistro Group', rev:'$1.1M', ebitda:'$143K', mult:'2.2x', price:'$315K'},
+    {name:'Scottsdale Café LLC', rev:'$820K', ebitda:'$98K', mult:'2.8x', price:'$274K'},
+    {name:'Urban Eats Corp', rev:'$2.3M', ebitda:'$230K', mult:'2.5x', price:'$575K'},
+  ],
+  default: [
+    {name:'Similar Business A', rev:'—', ebitda:'—', mult:(m)=>m.low+'x–'+m.mid+'x', price:'—'},
+    {name:'Similar Business B', rev:'—', ebitda:'—', mult:(m)=>m.mid+'x', price:'—'},
+    {name:'Similar Business C', rev:'—', ebitda:'—', mult:(m)=>m.mid+'x–'+m.high+'x', price:'—'},
+  ]
+};
+
+/* ============================================================
+   ANALYSIS ENGINE
+   ============================================================ */
+function analyze(d) {
+  const ind = INDUSTRIES[d.industry] || INDUSTRIES.other;
+  const ap = +d.askingPrice, rev = +d.revenue, eb = +d.ebitda;
+  const yrs = +d.years || 5, emp = +d.employees || 3;
+  const margin = eb / rev;
+  const actualMult = ap / eb;
+
+  // ── Scores (0-100) across 12 dimensions ──
+  const scores = {};
+
+  // 1. Margin quality
+  if (margin >= 0.22) scores.margins = 92;
+  else if (margin >= 0.16) scores.margins = 78;
+  else if (margin >= 0.10) scores.margins = 60;
+  else if (margin >= 0.06) scores.margins = 38;
+  else scores.margins = 20;
+
+  // 2. Price fairness
+  if (actualMult <= ind.low) scores.price = 96;
+  else if (actualMult <= ind.mid) scores.price = 80;
+  else if (actualMult <= ind.high) scores.price = 58;
+  else scores.price = Math.max(10, 58 - Math.round((actualMult - ind.high) * 20));
+
+  // 3. Business age
+  if (yrs >= 20) scores.age = 95;
+  else if (yrs >= 12) scores.age = 83;
+  else if (yrs >= 7) scores.age = 68;
+  else if (yrs >= 3) scores.age = 50;
+  else scores.age = 25;
+
+  // 4. Revenue per employee (efficiency)
+  const rpe = rev / Math.max(emp, 1);
+  if (rpe >= 300000) scores.efficiency = 90;
+  else if (rpe >= 200000) scores.efficiency = 74;
+  else if (rpe >= 120000) scores.efficiency = 58;
+  else scores.efficiency = 38;
+
+  // 5. Seller reason risk
+  const reasonScores = { retirement:78, relocation:82, 'other-venture':65, health:52, burnout:32, unknown:18, '':50 };
+  scores.sellerRisk = reasonScores[d.reason] || 50;
+
+  // 6. Customer concentration
+  const concRisk = { none:90, low:75, medium:50, high:25 };
+  scores.concentration = concRisk[d.custConcentration || 'medium'];
+
+  // 7. Owner dependency
+  const depRisk = { low:90, medium:58, high:25 };
+  scores.ownerDep = depRisk[d.ownerDep || 'medium'];
+
+  // 8. Revenue trend
+  const trendScore = { growing:88, stable:70, declining:28, unknown:52 };
+  scores.revTrend = trendScore[d.revTrend || 'unknown'];
+
+  // 9. Recurring revenue
+  const recScore = { high:92, medium:65, low:38 };
+  scores.recurring = recScore[d.recurring || 'low'];
+
+  // 10. Risk flags deductions
+  let flagPenalty = 0;
+  if (d.flags) {
+    if (d.flags.litigation) flagPenalty += 18;
+    if (d.flags.singleSupplier) flagPenalty += 10;
+    if (d.flags.leaseExpiring) flagPenalty += 8;
+    if (d.flags.keyEmployee) flagPenalty += 10;
+    if (d.flags.seasonality) flagPenalty += 6;
+    if (d.flags.regulatoryIssues) flagPenalty += 20;
+  }
+  scores.riskFlags = Math.max(0, 100 - flagPenalty * 1.5);
+
+  // 11. Market position (industry-based)
+  const mktPos = { hvac:72, medical:85, saas:78, restaurant:48, retail:52, logistics:68, other:60 };
+  scores.market = mktPos[d.industry] || 60;
+
+  // 12. Deal structure (seller financing = positive signal)
+  scores.structure = d.sellerFinancing ? 80 : 55;
+
+  // ── Weighted overall ──
+  const weights = {
+    price:0.20, margins:0.18, revTrend:0.12, ownerDep:0.10,
+    concentration:0.09, recurring:0.08, age:0.07, sellerRisk:0.06,
+    riskFlags:0.05, efficiency:0.03, market:0.01, structure:0.01
+  };
+  const overall = Math.round(Object.entries(weights).reduce((s,[k,w]) => s + (scores[k]||50)*w, 0));
+
+  // ── Valuations ──
+  const bear = Math.round(eb * ind.low);
+  const fair = Math.round(eb * ind.mid);
+  const bull = Math.round(eb * ind.high);
+
+  // ── Flags ──
+  const flags = [];
+  const pDiff = ((ap - fair) / fair * 100);
+  if (pDiff > 20) flags.push({t:'r', msg:`Asking price is ${pDiff.toFixed(0)}% above fair value — strong negotiating position`});
+  else if (pDiff > 5) flags.push({t:'o', msg:`Asking price is ${pDiff.toFixed(0)}% above fair market value for ${ind.label}`});
+  else if (pDiff < -10) flags.push({t:'g', msg:`Asking price is ${Math.abs(pDiff).toFixed(0)}% below estimated fair value — potential value opportunity`});
+  else flags.push({t:'g', msg:`Asking price is within the fair range for ${ind.label} businesses`});
+
+  if (margin >= 0.20) flags.push({t:'g', msg:`Strong ${(margin*100).toFixed(1)}% EBITDA margin — well above the ${ind.label} average`});
+  else if (margin < 0.08) flags.push({t:'r', msg:`Thin ${(margin*100).toFixed(1)}% margin — leaves almost no buffer for post-close surprises`});
+
+  if (yrs >= 15) flags.push({t:'g', msg:`${yrs}-year operating history demonstrates proven, durable business model`});
+  else if (yrs < 4) flags.push({t:'r', msg:`Only ${yrs} years in business — limited track record to validate revenue consistency`});
+
+  if (d.ownerDep === 'high') flags.push({t:'r', msg:'High owner dependency is the #1 killer of small business acquisitions — validate customer relationships immediately'});
+  if (d.custConcentration === 'high') flags.push({t:'r', msg:'Customer concentration risk: losing top clients post-acquisition could devastate revenue'});
+  if (d.recurring === 'high') flags.push({t:'g', msg:'Strong recurring/contract revenue provides predictable cashflow post-acquisition'});
+  if (d.revTrend === 'declining') flags.push({t:'r', msg:'Declining revenue is the most serious red flag — understand the root cause before proceeding'});
+  if (d.revTrend === 'growing') flags.push({t:'g', msg:'Growing revenue trend reduces risk and supports the upper end of the valuation range'});
+  if (d.reason === 'burnout') flags.push({t:'r', msg:"Seller burnout can indicate operational chaos or hidden business problems — dig deeper"});
+  if (d.reason === 'unknown') flags.push({t:'r', msg:'Undisclosed reason for selling is a significant red flag — insist on transparency before signing LOI'});
+  if (d.reason === 'retirement') flags.push({t:'g', msg:'Retirement is the cleanest exit motivation — typically indicates a genuine, uncomplicated sale'});
+  if (d.sellerFinancing) flags.push({t:'g', msg:'Seller financing is a strong positive signal — the seller is betting on your success'});
+  if (d.flags && d.flags.litigation) flags.push({t:'r', msg:'Pending litigation: requires immediate legal review before any offer is made'});
+  if (d.flags && d.flags.regulatoryIssues) flags.push({t:'r', msg:'Regulatory issues could create post-close liability — engage a specialized attorney'});
+  if (d.flags && d.flags.leaseExpiring) flags.push({t:'o', msg:'Expiring lease creates renewal risk — verify landlord relationship and terms before close'});
+  if (d.flags && d.flags.singleSupplier) flags.push({t:'o', msg:'Single supplier dependency — map alternative sources before signing'});
+
+  // ── Questions ──
+  const industryQs = {
+    hvac: ['Are all technicians licensed? Who currently holds the contractor\'s license?','What % of revenue is seasonal vs. year-round maintenance contracts?','What is the average age of your equipment fleet?'],
+    medical: ['Are patients tied to the physician personally or to the practice brand?','What is your insurance payer mix? Are all contracts assignable?','What are your collections vs. billings rates for the past 3 years?'],
+    restaurant: ['What is your rent-to-revenue ratio? What\'s remaining on the lease?','Is the liquor license included and fully transferable?','What is the average ticket size and table turn rate?'],
+    logistics: ['Are drivers employees or 1099 contractors? What is driver turnover rate?','Do you have dedicated lane contracts with guaranteed volume commitments?','What is the age and book value of the fleet?'],
+    saas: ['What is the current MRR, ARR, and monthly churn rate?','Is all code documented and written by employees (not offshore contractors)?','Who are your top 5 customers by ARR? Do any have cancellation clauses?'],
+    construction: ['Are all licenses and bonds transferable upon change of ownership?','What is your current backlog and pipeline value?','What are your workers\' comp experience modification rates?'],
+  };
+  const baseQs = [
+    'What does your average week look like as the owner — hour by hour?',
+    'What percentage of customers are repeat buyers or under contract?',
+    'Who are your top 3 customers, and what % of revenue do they represent?',
+    'Have any key employees left in the past 18 months? What were the circumstances?',
+    'What would revenue look like in year 1 if you left on day one?',
+    'Are there any pending lawsuits, liens, tax issues, or regulatory matters?',
+    'How are new customers currently acquired? What\'s your CAC?',
+    'Can you provide monthly P&Ls for the past 3 years — not just annual summaries?',
+    'What is your accounts receivable aging? Any accounts over 90 days?',
+    'Have you ever experienced a revenue decline year over year? Why?',
+    'Do you have documented processes and an operations manual?',
+    'What licenses, certifications, or permits does the business hold? Are they transferable?',
+    'What is the lease situation — remaining term, options to renew, monthly cost?',
+    'Why are you selling now rather than in 2 years when the business may be worth more?',
+    'Would you be willing to sign a non-compete and non-solicitation agreement?',
+    'Are there any customer contracts with change-of-ownership clauses or cancellation rights?',
+    'What is your primary supplier relationship? Any exclusivity or favorable terms that may not transfer?',
+    'What would you do differently if you were the one buying this business today?',
+    'Are you open to seller financing? What terms would you consider?',
+    'What is the one thing about this business that keeps you up at night?',
+  ];
+  const iQs = industryQs[d.industry] || [];
+  const allQs = [...iQs, ...baseQs].slice(0,20);
+
+  // ── Revenue trend data (simulated) ──
+  const yr = new Date().getFullYear();
+  const trendFactor = { growing:1.12, stable:1.03, declining:0.93, unknown:1.02 }[d.revTrend || 'unknown'];
+  const revSeries = [yr-3,yr-2,yr-1,yr].map((y,i) => Math.round(rev * Math.pow(trendFactor, i-3)));
+  const ebSeries = revSeries.map(r => Math.round(r * margin));
+
+  // ── Comps ──
+  const comps = COMPS[d.industry] || COMPS.default;
+
+  return {
+    overall, scores, ind, actualMult, margin,
+    bear, fair, bull, flags, allQs,
+    revSeries, ebSeries, revYears:[yr-3,yr-2,yr-1,yr],
+    comps, ...d
+  };
+}
+
+/* ============================================================
+   VIEWS
+   ============================================================ */
+
+// ─────────────────────────────────────────────────────────────
+// LANDING
+// ─────────────────────────────────────────────────────────────
+function renderLanding() {
+  app().innerHTML = `
+  <div id="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-grid">
+      <div class="hero-left">
+        <div class="badge badge-blue">🏦 AI Due Diligence Platform</div>
+        <div class="hero-title">
+          <div class="h1">Buy a business.<br/><span class="grad">Without getting burned.</span></div>
+        </div>
+        <p class="lead" style="max-width:460px;">ExitIQ analyzes any acquisition target in 10 minutes — fair value range, red flags, risk score, and the 20 questions your broker doesn't want you to ask.</p>
+        <div class="hero-ctas">
+          <button class="btn btn-primary btn-lg" onclick="showView('wizard')">Analyze a Deal Free →</button>
+          <button class="btn btn-ghost btn-lg" onclick="loadDemo()">See Demo Report</button>
+        </div>
+        <div class="hero-proof">
+          <div><div class="hero-stat-num">$10T</div><div class="hero-stat-label">in boomer businesses<br/>transferring this decade</div></div>
+          <div><div class="hero-stat-num">73%</div><div class="hero-stat-label">of buyers skip<br/>professional due diligence</div></div>
+          <div><div class="hero-stat-num">10 min</div><div class="hero-stat-label">to a full AI<br/>diligence report</div></div>
+        </div>
+      </div>
+      <div class="hero-card">
+        <div class="hc-header">
+          <div class="hc-biz"><h3>Phoenix HVAC Solutions LLC</h3><p>HVAC · Phoenix, AZ · Est. 2009</p></div>
+          <div class="hc-score"><div class="hc-score-num">75</div><div class="hc-score-label">/ 100</div></div>
+        </div>
+        <div class="hc-metrics">
+          <div class="hc-metric"><div class="lbl">Asking Price</div><div class="val">$1.2M</div><div class="sub">Fair: $980K–$1.35M</div></div>
+          <div class="hc-metric"><div class="lbl">EBITDA</div><div class="val">$287K</div><div class="sub">↑ 12% YoY</div></div>
+          <div class="hc-metric"><div class="lbl">Revenue</div><div class="val">$1.84M</div><div class="sub">15.6% margin</div></div>
+          <div class="hc-metric"><div class="lbl">Multiple</div><div class="val">4.2x</div><div class="sub">↑ Ind. avg 3.6x</div></div>
+        </div>
+        <div class="hc-flags">
+          <div class="hc-flag r"><div class="hc-flag-dot"></div>Owner handles 40% of customer relationships</div>
+          <div class="hc-flag g"><div class="hc-flag-dot"></div>87% recurring maintenance contracts</div>
+          <div class="hc-flag o"><div class="hc-flag-dot"></div>Single supplier risk for 65% of parts</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <div style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+    <div class="section">
+      <div class="eyebrow">How It Works</div>
+      <div class="h2" style="margin-bottom:0.75rem;">From NDA to offer letter<br/>in a single afternoon.</div>
+      <p class="lead" style="max-width:520px;">Stop paying $5,000+ for preliminary diligence on deals that fall through.</p>
+      <div class="steps-row">
+        <div class="step-card"><div class="step-num">1</div><h3>Enter the deal basics</h3><p style="color:var(--muted);font-size:0.875rem;line-height:1.65;margin-top:0.5rem;">Input what you know — asking price, revenue, EBITDA, industry. Answer a few key risk questions. No spreadsheets required.</p></div>
+        <div class="step-card"><div class="step-num">2</div><h3>AI runs 12-dimension analysis</h3><p style="color:var(--muted);font-size:0.875rem;line-height:1.65;margin-top:0.5rem;">ExitIQ benchmarks the deal against comparable transactions, stress-tests the financials, and calculates risk across price, margins, dependency, concentration, and 8 more vectors.</p></div>
+        <div class="step-card"><div class="step-num">3</div><h3>Get your unfair advantage</h3><p style="color:var(--muted);font-size:0.875rem;line-height:1.65;margin-top:0.5rem;">Full report: fair value range, red/green/orange flags, comparable sales, 20 seller questions, and a clear verdict — before you waste a week on diligence.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROOF -->
+  <div class="section">
+    <div class="eyebrow">Early Users</div>
+    <div class="h2">Buyers who knew before they signed.</div>
+    <div class="proof-grid">
+      <div class="proof-card"><div class="proof-stars">★★★★★</div><p class="proof-text">"ExitIQ caught a customer concentration issue in 8 minutes that my broker glossed over for weeks. Saved me from a $900K mistake."</p><div class="proof-author">Marcus T.</div><div class="proof-role">First-time buyer · Dallas, TX</div></div>
+      <div class="proof-card"><div class="proof-stars">★★★★★</div><p class="proof-text">"I evaluate 3–4 deals a month. ExitIQ lets me kill the bad ones in minutes and focus energy on real opportunities. It's like a junior analyst on call."</p><div class="proof-author">Jennifer K.</div><div class="proof-role">Search fund operator · Atlanta, GA</div></div>
+      <div class="proof-card"><div class="proof-stars">★★★★★</div><p class="proof-text">"The questions it generated were better than what my attorney came up with. The seller got nervous — which told me everything."</p><div class="proof-author">David R.</div><div class="proof-role">Serial acquirer · 4 businesses owned</div></div>
+    </div>
+    <div style="text-align:center;margin-top:3rem;">
+      <button class="btn btn-primary btn-lg" onclick="showView('wizard')">Analyze Your First Deal — Free →</button>
+    </div>
+  </div>
+
+  <!-- PRICING PREVIEW -->
+  <div style="background:var(--bg2);border-top:1px solid var(--border);">
+    <div class="section">
+      <div class="eyebrow">Pricing</div>
+      <div class="h2">Pay per deal or go unlimited.</div>
+      <div class="pricing-grid">
+        <div class="price-card">
+          <div class="price-tier">Starter</div>
+          <div class="price-amount">$99<span>/report</span></div>
+          <p class="price-desc">One deal, full report. No subscription required.</p>
+          <ul class="price-features">
+            <li><span class="pf-check">✓</span> 12-dimension acquisition score</li>
+            <li><span class="pf-check">✓</span> Bear / fair / bull valuation</li>
+            <li><span class="pf-check">✓</span> Red flag analysis</li>
+            <li><span class="pf-check">✓</span> 20 seller questions</li>
+            <li><span class="pf-check">✓</span> Comparable transactions</li>
+            <li><span class="pf-check">✓</span> Print-to-PDF export</li>
+          </ul>
+          <button class="btn btn-ghost" style="width:100%;padding:0.75rem;" onclick="alert('Email hello@exitiq.io to get early access!')">Get a Report →</button>
+        </div>
+        <div class="price-card featured">
+          <div class="featured-badge">Most Popular</div>
+          <div class="price-tier">Pro Searcher</div>
+          <div class="price-amount">$299<span>/mo</span></div>
+          <p class="price-desc">For serious buyers running multiple deals simultaneously.</p>
+          <ul class="price-features">
+            <li><span class="pf-check">✓</span> Unlimited deal analyses</li>
+            <li><span class="pf-check">✓</span> Upload P&Ls for deeper analysis</li>
+            <li><span class="pf-check">✓</span> Deal tracker dashboard</li>
+            <li><span class="pf-check">✓</span> Comparable deal database</li>
+            <li><span class="pf-check">✓</span> Deal comparison tool</li>
+            <li><span class="pf-check">✓</span> Priority support</li>
+          </ul>
+          <button class="btn btn-primary" style="width:100%;padding:0.75rem;" onclick="alert('Join the waitlist — hello@exitiq.io')">Start Free Trial →</button>
+        </div>
+        <div class="price-card">
+          <div class="price-tier">Teams & Funds</div>
+          <div class="price-amount">$999<span>/mo</span></div>
+          <p class="price-desc">For PE firms, family offices, and acquisition teams.</p>
+          <ul class="price-features">
+            <li><span class="pf-check">✓</span> Everything in Pro</li>
+            <li><span class="pf-check">✓</span> Up to 10 seats</li>
+            <li><span class="pf-check">✓</span> API access</li>
+            <li><span class="pf-check">✓</span> White-label reports</li>
+            <li><span class="pf-check">✓</span> Custom industry benchmarks</li>
+            <li><span class="pf-check">✓</span> Dedicated account manager</li>
+          </ul>
+          <button class="btn btn-ghost" style="width:100%;padding:0.75rem;" onclick="alert('Contact hello@exitiq.io for enterprise pricing')">Talk to Sales →</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ─────────────────────────────────────────────────────────────
+// WIZARD (3-step)
+// ─────────────────────────────────────────────────────────────
+function renderWizard() {
+  const d = wizardData;
+  const indOpts = Object.entries(INDUSTRIES).map(([k,v]) =>
+    `<option value="${k}" ${d.industry===k?'selected':''}>${v.label}</option>`).join('');
+  const sel = (name, val) => val===name ? 'selected' : '';
+
+  const steps = [
+    {label:'Deal Basics', icon:'🏢'},
+    {label:'Financials', icon:'📊'},
+    {label:'Risk Factors', icon:'⚠️'},
+  ];
+  const progress = steps.map((s,i) => {
+    const cls = i+1 < wizardStep ? 'done' : i+1 === wizardStep ? 'active' : '';
+    const icon = i+1 < wizardStep ? '✓' : i+1;
+    return `
+      ${i > 0 ? `<div class="wp-line ${i < wizardStep ? 'done' : ''}"></div>` : ''}
+      <div class="wp-step ${cls}">
+        <div class="wp-dot">${icon}</div>
+        <span>${s.label}</span>
+      </div>`;
+  }).join('');
+
+  let body = '';
+  if (wizardStep === 1) {
+    body = `
+      <div class="wizard-header">
+        <h2>🏢 Tell us about the business</h2>
+        <p>Basic information about the deal you're evaluating.</p>
+      </div>
+      <div class="wizard-body">
+        <div class="form-grid">
+          <div class="fld form-full">
+            <label>Business Name (optional)</label>
+            <input id="w-name" type="text" placeholder="e.g. Phoenix HVAC Solutions LLC" value="${d.name||''}"/>
+          </div>
+          <div class="fld form-full">
+            <label>Industry *</label>
+            <select id="w-industry"><option value="">Select industry…</option>${indOpts}</select>
+          </div>
+          <div class="fld">
+            <label>Location</label>
+            <input id="w-location" type="text" placeholder="e.g. Phoenix, AZ" value="${d.location||''}"/>
+          </div>
+          <div class="fld">
+            <label>Years in Business *</label>
+            <input id="w-years" type="number" placeholder="e.g. 15" value="${d.years||''}"/>
+          </div>
+          <div class="fld">
+            <label>Full-Time Employees</label>
+            <input id="w-employees" type="number" placeholder="e.g. 12" value="${d.employees||''}"/>
+          </div>
+          <div class="fld">
+            <label>Reason for Selling</label>
+            <select id="w-reason">
+              <option value="">Unknown / Not disclosed</option>
+              <option value="retirement" ${sel('retirement',d.reason)}>Retirement</option>
+              <option value="relocation" ${sel('relocation',d.reason)}>Relocation</option>
+              <option value="health" ${sel('health',d.reason)}>Health Issues</option>
+              <option value="other-venture" ${sel('other-venture',d.reason)}>Pursuing Other Ventures</option>
+              <option value="burnout" ${sel('burnout',d.reason)}>Burnout</option>
+              <option value="unknown" ${sel('unknown',d.reason)}>Not Disclosed</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="wizard-footer">
+        <div></div>
+        <button class="btn btn-primary" onclick="wizardNext(1)">Next: Financials →</button>
+      </div>`;
+  } else if (wizardStep === 2) {
+    body = `
+      <div class="wizard-header">
+        <h2>📊 The numbers</h2>
+        <p>Key financial metrics — use the most recent trailing twelve months.</p>
+      </div>
+      <div class="wizard-body">
+        <div class="form-grid">
+          <div class="fld">
+            <label>Asking Price ($) *</label>
+            <input id="w-askingPrice" type="number" placeholder="e.g. 1200000" value="${d.askingPrice||''}"/>
+            <div class="fld-hint">Total purchase price being asked</div>
+          </div>
+          <div class="fld">
+            <label>Annual Revenue ($) *</label>
+            <input id="w-revenue" type="number" placeholder="e.g. 1840000" value="${d.revenue||''}"/>
+            <div class="fld-hint">TTM gross revenue</div>
+          </div>
+          <div class="fld">
+            <label>EBITDA / SDE ($) *</label>
+            <input id="w-ebitda" type="number" placeholder="e.g. 287000" value="${d.ebitda||''}"/>
+            <div class="fld-hint">Seller's Discretionary Earnings or EBITDA</div>
+          </div>
+          <div class="fld">
+            <label>Down Payment Available ($)</label>
+            <input id="w-downPayment" type="number" placeholder="e.g. 400000" value="${d.downPayment||''}"/>
+            <div class="fld-hint">Your available capital for purchase</div>
+          </div>
+          <div class="fld">
+            <label>Revenue Trend</label>
+            <select id="w-revTrend">
+              <option value="unknown">Unknown</option>
+              <option value="growing" ${sel('growing',d.revTrend)}>Growing (>5% per year)</option>
+              <option value="stable" ${sel('stable',d.revTrend)}>Stable (±5%)</option>
+              <option value="declining" ${sel('declining',d.revTrend)}>Declining</option>
+            </select>
+          </div>
+          <div class="fld">
+            <label>Recurring Revenue Level</label>
+            <select id="w-recurring">
+              <option value="low">Low (project-based / transactional)</option>
+              <option value="medium" ${sel('medium',d.recurring)}>Medium (some contracts)</option>
+              <option value="high" ${sel('high',d.recurring)}>High (mostly contract / subscription)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid" style="margin-top:1rem;">
+          <div class="fld">
+            <label>Customer Concentration</label>
+            <select id="w-custConcentration">
+              <option value="none">None (no single customer >10%)</option>
+              <option value="low" ${sel('low',d.custConcentration)}>Low (top customer 10–20%)</option>
+              <option value="medium" ${sel('medium',d.custConcentration)}>Medium (top customer 20–40%)</option>
+              <option value="high" ${sel('high',d.custConcentration)}>High (top customer >40%)</option>
+            </select>
+          </div>
+          <div class="fld">
+            <label>Owner Dependency</label>
+            <select id="w-ownerDep">
+              <option value="low">Low (business runs without owner)</option>
+              <option value="medium" ${sel('medium',d.ownerDep)}>Medium (owner in some key roles)</option>
+              <option value="high" ${sel('high',d.ownerDep)}>High (owner is the business)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="wizard-footer">
+        <button class="btn btn-ghost" onclick="wizardStep=1;renderWizard();renderMain()">← Back</button>
+        <button class="btn btn-primary" onclick="wizardNext(2)">Next: Risk Factors →</button>
+      </div>`;
+  } else if (wizardStep === 3) {
+    const flags = d.flags || {};
+    const checks = [
+      {k:'litigation', label:'Pending lawsuits or legal disputes'},
+      {k:'regulatoryIssues', label:'Regulatory violations or pending investigations'},
+      {k:'leaseExpiring', label:'Lease expiring within 18 months'},
+      {k:'singleSupplier', label:'Dependent on a single supplier (>50% of goods)'},
+      {k:'keyEmployee', label:'Key employee at risk of leaving post-close'},
+      {k:'seasonality', label:'Heavy seasonality (>40% revenue in one quarter)'},
+    ];
+    const toggles = checks.map(c => {
+      const checked = !!flags[c.k];
+      return `<label class="risk-toggle ${checked?'checked':''}" onclick="toggleRiskFlag('${c.k}',this)">
+        <input type="checkbox" ${checked?'checked':''}/>
+        <div class="risk-toggle-box">${checked?'✓':''}</div>
+        <span class="risk-toggle-text">${c.label}</span>
+      </label>`;
+    }).join('');
+
+    body = `
+      <div class="wizard-header">
+        <h2>⚠️ Known risk factors</h2>
+        <p>Check any known issues. Honesty here gives you more useful output.</p>
+      </div>
+      <div class="wizard-body">
+        <div class="fld" style="margin-bottom:1.25rem;">
+          <label>Seller Financing Offered?</label>
+          <select id="w-sellerFinancing">
+            <option value="">Unknown</option>
+            <option value="yes" ${d.sellerFinancing==='yes'?'selected':''}>Yes — seller will carry some of the note</option>
+            <option value="no" ${d.sellerFinancing==='no'?'selected':''}>No — cash / bank deal only</option>
+          </select>
+        </div>
+        <div class="fld" style="margin-bottom:1rem;">
+          <label>Check all that apply to this deal</label>
+          <div class="risk-grid">${toggles}</div>
+        </div>
+        <div class="fld" style="margin-top:1rem;">
+          <label>Additional Notes (optional)</label>
+          <textarea id="w-notes" placeholder="Any other context about the deal, seller, or business…">${d.notes||''}</textarea>
+        </div>
+      </div>
+      <div class="wizard-footer">
+        <button class="btn btn-ghost" onclick="wizardStep=2;renderWizard();renderMain()">← Back</button>
+        <button class="btn btn-success btn-lg" onclick="wizardSubmit()">🔍 Run AI Analysis</button>
+      </div>`;
+  }
+
+  app().innerHTML = `
+  <div class="section-sm page-full">
+    <div class="wizard-wrap">
+      <div class="wizard-progress">${progress}</div>
+      <div class="wizard-card">${body}</div>
+    </div>
+  </div>`;
+
+  // Restore flag state from wizardData
+  if (wizardStep === 3 && wizardData.flags) {
+    // Already handled via HTML
+  }
+}
+
+function toggleRiskFlag(key, el) {
+  if (!wizardData.flags) wizardData.flags = {};
+  wizardData.flags[key] = !wizardData.flags[key];
+  el.classList.toggle('checked');
+  const box = el.querySelector('.risk-toggle-box');
+  box.textContent = wizardData.flags[key] ? '✓' : '';
+}
+
+function wizardNext(step) {
+  if (step === 1) {
+    const industry = $('w-industry').value;
+    const years = $('w-years').value;
+    if (!industry || !years) { alert('Please select an Industry and enter Years in Business to continue.'); return; }
+    wizardData = { ...wizardData,
+      name: $('w-name').value,
+      industry, years,
+      location: $('w-location').value,
+      employees: $('w-employees').value,
+      reason: $('w-reason').value,
+    };
+    wizardStep = 2;
+  } else if (step === 2) {
+    const ap = $('w-askingPrice').value, rev = $('w-revenue').value, eb = $('w-ebitda').value;
+    if (!ap || !rev || !eb) { alert('Please enter Asking Price, Annual Revenue, and EBITDA / SDE to continue.'); return; }
+    if (+eb >= +rev) { alert('EBITDA cannot be larger than Revenue — please double-check your numbers.'); return; }
+    wizardData = { ...wizardData,
+      askingPrice: ap, revenue: rev, ebitda: eb,
+      downPayment: $('w-downPayment').value,
+      revTrend: $('w-revTrend').value,
+      recurring: $('w-recurring').value,
+      custConcentration: $('w-custConcentration').value,
+      ownerDep: $('w-ownerDep').value,
+    };
+    wizardStep = 3;
+  }
+  renderMain();
+}
+
+function wizardSubmit() {
+  wizardData = { ...wizardData,
+    sellerFinancing: $('w-sellerFinancing') ? $('w-sellerFinancing').value : '',
+    notes: $('w-notes') ? $('w-notes').value : '',
+  };
+  // Run analysis
+  const result = analyze(wizardData);
+  const deal = {
+    id: uid(),
+    createdAt: new Date().toISOString(),
+    input: { ...wizardData },
+    result
+  };
+  deals.unshift(deal);
+  saveDeals();
+  updateNavCount();
+  activeDealId = deal.id;
+  showLoadingThenReport(deal);
+}
+
+function showLoadingThenReport(deal) {
+  const loadingSteps = [
+    'Benchmarking against comparable transactions',
+    'Calculating fair market valuation range',
+    'Analyzing margin quality & revenue trends',
+    'Assessing owner dependency risk',
+    'Identifying customer concentration issues',
+    'Running 12-dimension scoring model',
+    'Generating due diligence questions',
+    'Compiling your report',
+  ];
+  app().innerHTML = `
+  <div class="section page-full" style="display:flex;align-items:center;justify-content:center;">
+    <div class="loading-wrap">
+      <div class="spinner"></div>
+      <div style="font-weight:700;font-size:1.05rem;">Analyzing your deal…</div>
+      <div class="loading-steps-list" id="loading-steps-list">
+        ${loadingSteps.map((s,i) => `<div class="ls-item" id="ls-${i}"><div class="ls-icon">·</div>${s}</div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+
+  let i = 0;
+  const tick = () => {
+    if (i > 0) { const prev = $(`ls-${i-1}`); if(prev){prev.classList.remove('active');prev.classList.add('done');prev.querySelector('.ls-icon').textContent='✓';} }
+    if (i < loadingSteps.length) {
+      const cur = $(`ls-${i}`); if(cur){cur.classList.add('active');cur.querySelector('.ls-icon').textContent='';}
+      i++;
+      setTimeout(tick, i < 4 ? 320 : 260);
+    } else {
+      setTimeout(() => { activeDealId = deal.id; showView('report'); }, 300);
+    }
+  };
+  setTimeout(tick, 200);
+}
+
+// ─────────────────────────────────────────────────────────────
+// REPORT
+// ─────────────────────────────────────────────────────────────
+function renderReport() {
+  const deal = deals.find(d => d.id === activeDealId);
+  if (!deal) { showView('dashboard'); return; }
+  const r = deal.result;
+  const ind = r.ind;
+  const sc = r.overall;
+  const scColor = scoreColor(sc);
+
+  // Verdict
+  let vClass='pass',vIcon='✅',vTitle='',vText='';
+  if (sc>=70) {
+    vClass='pass'; vIcon='✅'; vTitle='Proceed — Strong Acquisition Candidate';
+    vText=`This deal scores ${sc}/100, placing it in the top tier of deals we analyze. The fundamentals are solid. Key action: verify your top red flags before signing an LOI, and negotiate the asking price toward the fair value midpoint.`;
+  } else if (sc>=50) {
+    vClass='caution'; vIcon='⚠️'; vTitle='Proceed with Caution — Address Key Risks First';
+    vText=`This deal scores ${sc}/100. There's real opportunity here, but meaningful risks that could materially affect returns. We recommend a longer LOI period with specific contingencies around the flagged issues before committing.`;
+  } else {
+    vClass='fail'; vIcon='🚨'; vTitle='High Risk — Consider Walking Away';
+    vText=`This deal scores ${sc}/100. Multiple compounding risk factors make this difficult to underwrite confidently. If still interested, negotiate aggressively (25–35% below asking) and require a performance-based earnout structure.`;
+  }
+
+  // Score bars (top 6)
+  const barDefs = [
+    {k:'price', label:'Price Fairness'},
+    {k:'margins', label:'Margin Quality'},
+    {k:'revTrend', label:'Revenue Trend'},
+    {k:'ownerDep', label:'Owner Dependency'},
+    {k:'concentration', label:'Customer Concentration'},
+    {k:'recurring', label:'Recurring Revenue'},
+    {k:'age', label:'Business Age'},
+    {k:'sellerRisk', label:'Seller Risk'},
+    {k:'riskFlags', label:'Risk Flag Penalty'},
+    {k:'efficiency', label:'Team Efficiency'},
+  ];
+  const bars = barDefs.map(b => {
+    const v = r.scores[b.k] || 0;
+    const c = scoreColor(v);
+    return `<div class="sb-row">
+      <div class="sb-label">${b.label}</div>
+      <div class="sb-track"><div class="sb-fill" style="width:0%;background:${c}" data-target="${v}"></div></div>
+      <div class="sb-val" style="color:${c}">${v}</div>
+    </div>`;
+  }).join('');
+
+  // Flags
+  const flagsHtml = r.flags.map(f =>
+    `<div class="flag-item ${f.t}"><div class="flag-dot"></div>${f.msg}</div>`).join('');
+
+  // Questions
+  const qHtml = r.allQs.map((q,i) =>
+    `<div class="q-item"><div class="q-num">${i+1}</div><span>${q}</span></div>`).join('');
+
+  // Comps
+  const compRows = r.comps.map(c => {
+    const mult = typeof c.mult === 'function' ? c.mult(ind) : c.mult;
+    return `<tr><td>${c.name}</td><td>${c.rev}</td><td>${c.ebitda}</td><td>${mult}</td><td>${c.price}</td></tr>`;
+  }).join('');
+
+  // Risk sidebar items
+  const riskItems = [
+    {label:'Owner Dependency', val:r.scores.ownerDep},
+    {label:'Customer Concentration', val:r.scores.concentration},
+    {label:'Revenue Stability', val:r.scores.revTrend},
+    {label:'Price Fairness', val:r.scores.price},
+    {label:'Seller Risk', val:r.scores.sellerRisk},
+  ].map(item => {
+    const c = scoreColor(item.val);
+    return `<div class="risk-item">
+      <span style="font-size:0.78rem;color:var(--muted);width:140px;flex-shrink:0">${item.label}</span>
+      <div class="sb-track risk-bar-wrap"><div class="risk-bar-fill" style="width:${item.val}%;background:${c};height:4px;border-radius:999px;"></div></div>
+      <span style="font-size:0.78rem;font-weight:700;color:${c};min-width:28px;text-align:right">${item.val}</span>
+    </div>`;
+  }).join('');
+
+  const dealDate = new Date(deal.createdAt).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+
+  app().innerHTML = `
+  <div class="section report-wrap">
+    <!-- Header -->
+    <div class="report-header">
+      <div class="rh-top">
+        <div class="rh-biz">
+          <h1>${r.name || 'Unnamed Business'}</h1>
+          <p>${ind.label}${r.location ? ' · ' + r.location : ''}${r.years ? ' · Est. ' + (new Date().getFullYear() - r.years) : ''}</p>
+        </div>
+        <div class="rh-score-wrap">
+          <div class="rh-score" style="color:${scColor}">${sc}</div>
+          <div class="rh-score-label">ExitIQ Score / 100</div>
+          <div class="badge ${scoreBadgeClass(sc)}" style="margin-top:0.5rem;justify-content:center;">${scoreLabel(sc)}</div>
+        </div>
+      </div>
+      <div class="rh-meta">
+        <div class="rh-meta-item"><div class="k">Asking Price</div><div class="v">${fmt(r.askingPrice)}</div></div>
+        <div class="rh-meta-item"><div class="k">Annual Revenue</div><div class="v">${fmt(r.revenue)}</div></div>
+        <div class="rh-meta-item"><div class="k">EBITDA / SDE</div><div class="v">${fmt(r.ebitda)}</div></div>
+        <div class="rh-meta-item"><div class="k">EBITDA Multiple</div><div class="v">${r.actualMult.toFixed(2)}x</div></div>
+        <div class="rh-meta-item"><div class="k">Profit Margin</div><div class="v">${(r.margin*100).toFixed(1)}%</div></div>
+        <div class="rh-meta-item"><div class="k">Analyzed</div><div class="v">${dealDate}</div></div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="no-print" style="display:flex;gap:0.75rem;margin-bottom:1.5rem;flex-wrap:wrap;">
+      <button class="btn btn-ghost btn-sm" onclick="window.print()">🖨️ Print / Save PDF</button>
+      <button class="btn btn-ghost btn-sm" onclick="showView('wizard')">+ Analyze Another Deal</button>
+      <button class="btn btn-ghost btn-sm" onclick="showView('dashboard')">← My Deals</button>
+      <button class="btn btn-danger btn-sm no-print" onclick="deleteDeal('${deal.id}')" style="margin-left:auto;">🗑 Delete</button>
+    </div>
+
+    <!-- Grid -->
+    <div class="report-grid">
+      <!-- LEFT COLUMN -->
+      <div class="report-col">
+        <!-- Verdict -->
+        <div class="r-card">
+          <div class="r-card-head"><h3>ExitIQ Verdict</h3></div>
+          <div class="r-card-body">
+            <div class="verdict-block ${vClass}">
+              <div class="verdict-icon">${vIcon}</div>
+              <div class="verdict-title">${vTitle}</div>
+              <div class="verdict-text">${vText}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Score breakdown -->
+        <div class="r-card">
+          <div class="r-card-head"><h3>Score Breakdown (12 Dimensions)</h3></div>
+          <div class="r-card-body">
+            <div class="score-bars" id="score-bars">${bars}</div>
+          </div>
+        </div>
+
+        <!-- Valuation -->
+        <div class="r-card">
+          <div class="r-card-head"><h3>Valuation Analysis</h3></div>
+          <div class="r-card-body">
+            <div class="val-grid">
+              <div class="val-box"><div class="vk">Bear Case</div><div class="vv" style="color:var(--red)">${fmt(r.bear)}</div><div class="vs">${ind.low}x EBITDA</div></div>
+              <div class="val-box highlight"><div class="vk">Fair Value</div><div class="vv" style="color:var(--accent2)">${fmt(r.fair)}</div><div class="vs">${ind.mid}x EBITDA</div></div>
+              <div class="val-box"><div class="vk">Bull Case</div><div class="vv" style="color:var(--green)">${fmt(r.bull)}</div><div class="vs">${ind.high}x EBITDA</div></div>
+            </div>
+            <div class="val-note" id="val-note"></div>
+          </div>
+        </div>
+
+        <!-- Revenue chart -->
+        <div class="r-card">
+          <div class="r-card-head"><h3>Revenue & EBITDA Trend</h3><span style="font-size:0.72rem;color:var(--subtle)">Estimated from inputs</span></div>
+          <div class="r-card-body"><div class="chart-wrap"><canvas id="rev-chart"></canvas></div></div>
+        </div>
+
+        <!-- Flags -->
+        <div class="r-card">
+          <div class="r-card-head"><h3>Risk & Opportunity Flags</h3></div>
+          <div class="r-card-body"><div class="flags-list">${flagsHtml}</div></div>
+        </div>
+
+        <!-- Questions -->
+        <div class="r-card">
+          <div class="r-card-head"><h3>20 Questions to Ask the Seller</h3></div>
+          <div class="r-card-body"><div class="q-list">${qHtml}</div></div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div class="report-col">
+        <!-- Risk radar -->
+        <div class="r-card">
+          <div class="r-card-head"><h3>Risk Dimensions</h3></div>
+          <div class="r-card-body-sm">
+            <div class="risk-items">${riskItems}</div>
+          </div>
+        </div>
+
+        <!-- Deal structure note -->
+        ${r.downPayment ? `<div class="r-card">
+          <div class="r-card-head"><h3>Financing Snapshot</h3></div>
+          <div class="r-card-body-sm">
+            <div style="display:flex;flex-direction:column;gap:0.65rem;">
+              <div style="display:flex;justify-content:space-between;font-size:0.85rem;padding-bottom:0.5rem;border-bottom:1px solid var(--border)">
+                <span style="color:var(--muted)">Asking Price</span><strong>${fmt(r.askingPrice)}</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:0.85rem;padding-bottom:0.5rem;border-bottom:1px solid var(--border)">
+                <span style="color:var(--muted)">Your Down Payment</span><strong>${fmt(r.downPayment)}</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:0.85rem;padding-bottom:0.5rem;border-bottom:1px solid var(--border)">
+                <span style="color:var(--muted)">Financing Needed</span><strong>${fmt(Math.max(0,r.askingPrice - r.downPayment))}</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:0.85rem;">
+                <span style="color:var(--muted)">SBA 7(a) Payment Est.</span>
+                <strong style="color:var(--accent2)">${fmt(Math.round((r.askingPrice - r.downPayment)*0.0075))} /mo</strong>
+              </div>
+              <div style="font-size:0.72rem;color:var(--subtle);margin-top:0.25rem;">Estimated at 7.5% / 10yr — verify with your lender</div>
+            </div>
+          </div>
+        </div>` : ''}
+
+        <!-- Comparable sales -->
+        <div class="r-card">
+          <div class="r-card-head"><h3>Comparable Transactions</h3></div>
+          <div class="r-card-body" style="padding:0;overflow:auto;">
+            <table class="comp-table">
+              <thead><tr><th>Business</th><th>Revenue</th><th>EBITDA</th><th>Multiple</th><th>Price</th></tr></thead>
+              <tbody>${compRows}</tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Next steps -->
+        <div class="r-card">
+          <div class="r-card-head"><h3>Recommended Next Steps</h3></div>
+          <div class="r-card-body-sm">
+            <div style="display:flex;flex-direction:column;gap:0.75rem;">
+              ${[
+                {n:1, text:'Request 3 years of monthly P&Ls, not just annual summaries'},
+                {n:2, text:'Run a customer list audit — identify top 10 customers by revenue'},
+                {n:3, text:'Have an M&A attorney review all contracts for assignment clauses'},
+                {n:4, text:'Interview 2–3 key employees before signing (with seller permission)'},
+                {n:5, text:'Get an independent equipment / asset appraisal if applicable'},
+                {n:6, text:`Submit LOI at ${fmt(Math.round(r.fair*0.95))}–${fmt(r.fair)} with ${r.sellerFinancing==='yes'?'seller carry':'SBA financing'}`},
+              ].map(s=>`<div style="display:flex;gap:0.65rem;font-size:0.83rem;line-height:1.5;">
+                <div style="min-width:20px;height:20px;border-radius:50%;background:var(--accent-dim);color:var(--accent2);font-size:0.7rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px">${s.n}</div>
+                <span>${s.text}</span>
+              </div>`).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- CTA -->
+        <div class="r-card no-print" style="background:linear-gradient(135deg,var(--card2),var(--card));">
+          <div class="r-card-body" style="text-align:center;">
+            <div style="font-size:1.5rem;margin-bottom:0.5rem;">🚀</div>
+            <div style="font-weight:800;margin-bottom:0.4rem;">Upgrade to Pro</div>
+            <div style="font-size:0.82rem;color:var(--muted);margin-bottom:1rem;line-height:1.5;">Unlimited analyses, P&L uploads, deal comparison, and comparable database access.</div>
+            <button class="btn btn-primary" style="width:100%;padding:0.75rem;" onclick="alert('Join the waitlist — hello@exitiq.io')">Start Free Trial →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+
+  // Animate score bars
+  setTimeout(() => {
+    document.querySelectorAll('.sb-fill').forEach(el => {
+      const t = el.dataset.target;
+      el.style.width = t + '%';
+    });
+  }, 100);
+
+  // Valuation note
+  const pDiff = ((r.askingPrice - r.fair) / r.fair * 100);
+  $('val-note').textContent = pDiff > 5
+    ? `The asking price of ${fmt(r.askingPrice)} is ${pDiff.toFixed(1)}% above our fair value estimate of ${fmt(r.fair)}. Counter-offer between ${fmt(r.bear)} and ${fmt(r.fair)} to protect your return.`
+    : pDiff < -5
+    ? `The asking price of ${fmt(r.askingPrice)} is ${Math.abs(pDiff).toFixed(1)}% below fair value. This may indicate hidden issues — investigate thoroughly, but this is a potentially attractive entry.`
+    : `The asking price of ${fmt(r.askingPrice)} is within the fair range. Focus negotiation energy on deal terms (earnout, seller financing, reps & warranties) rather than price.`;
+
+  // Chart
+  if (chartInstances.rev) { chartInstances.rev.destroy(); }
+  const ctx = $('rev-chart');
+  if (ctx) {
+    chartInstances.rev = new Chart(ctx.getContext('2d'), {
+      data: {
+        labels: r.revYears.map(String),
+        datasets: [
+          { type:'bar', label:'Revenue', data:r.revSeries, backgroundColor:'rgba(59,130,246,0.4)', borderColor:'rgba(59,130,246,0.8)', borderWidth:1, borderRadius:4, order:2 },
+          { type:'line', label:'EBITDA', data:r.ebSeries, borderColor:'#10b981', backgroundColor:'rgba(16,185,129,0.08)', borderWidth:2, pointBackgroundColor:'#10b981', pointRadius:4, tension:0.35, fill:true, order:1 },
+        ]
+      },
+      options: {
+        responsive:true, maintainAspectRatio:false,
+        plugins:{ legend:{ labels:{ color:'#94a3b8', font:{size:11}, padding:16 } } },
+        scales:{
+          x:{ ticks:{color:'#94a3b8'}, grid:{color:'rgba(255,255,255,0.04)'} },
+          y:{ ticks:{color:'#94a3b8', callback:v=>fmt(v)}, grid:{color:'rgba(255,255,255,0.04)'} }
+        }
+      }
+    });
+  }
+}
+
+function deleteDeal(id) {
+  if (!confirm('Delete this deal analysis? This cannot be undone.')) return;
+  deals = deals.filter(d => d.id !== id);
+  saveDeals(); updateNavCount();
+  showView('dashboard');
+}
+
+// ─────────────────────────────────────────────────────────────
+// DASHBOARD
+// ─────────────────────────────────────────────────────────────
+function renderDashboard() {
+  const cards = deals.length === 0
+    ? `<div class="empty-dash">
+        <div class="empty-icon">📂</div>
+        <div style="font-weight:700;color:var(--text);font-size:1.05rem;">No deals analyzed yet</div>
+        <div style="max-width:320px;line-height:1.6;">Every deal you analyze is saved here so you can compare and revisit.</div>
+        <button class="btn btn-primary" style="margin-top:0.75rem;" onclick="showView('wizard')">Analyze Your First Deal →</button>
+      </div>`
+    : `<div class="deals-grid">
+        ${deals.map(deal => {
+          const r = deal.result;
+          const sc = r.overall;
+          const scColor = scoreColor(sc);
+          const date = new Date(deal.createdAt).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+          const redFlags = r.flags.filter(f=>f.t==='r').length;
+          const greenFlags = r.flags.filter(f=>f.t==='g').length;
+          return `<div class="deal-card" onclick="activeDealId='${deal.id}';showView('report')">
+            <div class="deal-card-top">
+              <div>
+                <div class="deal-name">${r.name||'Unnamed Business'}</div>
+                <div class="deal-industry">${r.ind.label}${r.location?' · '+r.location:''}</div>
+              </div>
+              <div class="deal-score-pill" style="color:${scColor}">${sc}</div>
+            </div>
+            <div class="deal-card-bottom">
+              <div class="deal-meta">
+                <div class="deal-meta-item"><div class="k">Ask</div><div class="v">${fmt(r.askingPrice)}</div></div>
+                <div class="deal-meta-item"><div class="k">Revenue</div><div class="v">${fmt(r.revenue)}</div></div>
+                <div class="deal-meta-item"><div class="k">Multiple</div><div class="v">${r.actualMult.toFixed(1)}x</div></div>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.3rem;">
+                <div style="display:flex;gap:0.4rem;">
+                  <span class="badge badge-red" style="padding:0.15rem 0.5rem;font-size:0.67rem;">🚩${redFlags}</span>
+                  <span class="badge badge-green" style="padding:0.15rem 0.5rem;font-size:0.67rem;">✓${greenFlags}</span>
+                </div>
+                <div class="deal-date">${date}</div>
+              </div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`;
+
+  app().innerHTML = `
+  <div class="section page-full">
+    <div class="dash-header">
+      <div>
+        <div class="eyebrow">Your Deals</div>
+        <div class="h2">Deal Tracker</div>
+        <p class="lead" style="margin-top:0.4rem;">${deals.length} deal${deals.length!==1?'s':''} analyzed</p>
+      </div>
+      <button class="btn btn-primary" onclick="showView('wizard')">+ New Analysis</button>
+    </div>
+    ${cards}
+  </div>`;
+}
+
+// ─────────────────────────────────────────────────────────────
+// PRICING
+// ─────────────────────────────────────────────────────────────
+function renderPricing() {
+  app().innerHTML = `
+  <div class="section page-full">
+    <div class="eyebrow">Pricing</div>
+    <div class="h2">Pay per deal or go unlimited.</div>
+    <p class="lead" style="margin-top:0.5rem;">No subscription required to get started.</p>
+    <div class="pricing-grid">
+      <div class="price-card"><div class="price-tier">Starter</div><div class="price-amount">$99<span>/report</span></div><p class="price-desc">One deal, full report. Pay only when you need it.</p><ul class="price-features"><li><span class="pf-check">✓</span>12-dimension acquisition score</li><li><span class="pf-check">✓</span>Bear / fair / bull valuation range</li><li><span class="pf-check">✓</span>Red flag analysis</li><li><span class="pf-check">✓</span>20 tailored seller questions</li><li><span class="pf-check">✓</span>Comparable transactions</li><li><span class="pf-check">✓</span>Print-to-PDF export</li></ul><button class="btn btn-ghost" style="width:100%;padding:0.8rem;" onclick="alert('Email hello@exitiq.io to get early access!')">Get a Report →</button></div>
+      <div class="price-card featured"><div class="featured-badge">Most Popular</div><div class="price-tier">Pro Searcher</div><div class="price-amount">$299<span>/mo</span></div><p class="price-desc">For serious buyers running multiple deals at once.</p><ul class="price-features"><li><span class="pf-check">✓</span>Unlimited deal analyses</li><li><span class="pf-check">✓</span>Upload P&Ls for deeper AI analysis</li><li><span class="pf-check">✓</span>Deal tracker & comparison dashboard</li><li><span class="pf-check">✓</span>Full comparable deal database</li><li><span class="pf-check">✓</span>Revenue quality scoring</li><li><span class="pf-check">✓</span>Priority support</li></ul><button class="btn btn-primary" style="width:100%;padding:0.8rem;" onclick="alert('Join waitlist — hello@exitiq.io')">Start Free Trial →</button></div>
+      <div class="price-card"><div class="price-tier">Teams & Funds</div><div class="price-amount">$999<span>/mo</span></div><p class="price-desc">For PE firms, family offices, and active acquisition teams.</p><ul class="price-features"><li><span class="pf-check">✓</span>Everything in Pro</li><li><span class="pf-check">✓</span>Up to 10 team members</li><li><span class="pf-check">✓</span>API access for deal sourcing tools</li><li><span class="pf-check">✓</span>White-label client-ready reports</li><li><span class="pf-check">✓</span>Custom industry benchmarks</li><li><span class="pf-check">✓</span>Dedicated account manager</li></ul><button class="btn btn-ghost" style="width:100%;padding:0.8rem;" onclick="alert('hello@exitiq.io for enterprise pricing')">Talk to Sales →</button></div>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   ROUTER
+   ============================================================ */
+function showView(view) {
+  currentView = view;
+  window.scrollTo(0,0);
+  renderMain();
+}
+
+function renderMain() {
+  if (currentView === 'landing') renderLanding();
+  else if (currentView === 'wizard') renderWizard();
+  else if (currentView === 'dashboard') renderDashboard();
+  else if (currentView === 'report') renderReport();
+  else if (currentView === 'pricing') renderPricing();
+}
+
+/* ============================================================
+   DEMO
+   ============================================================ */
+function loadDemo() {
+  wizardData = {
+    name: 'Phoenix HVAC Solutions LLC',
+    industry: 'hvac',
+    location: 'Phoenix, AZ',
+    years: '16',
+    employees: '11',
+    reason: 'retirement',
+    askingPrice: '1200000',
+    revenue: '1840000',
+    ebitda: '287000',
+    downPayment: '350000',
+    revTrend: 'growing',
+    recurring: 'high',
+    custConcentration: 'low',
+    ownerDep: 'medium',
+    sellerFinancing: 'yes',
+    notes: 'Owner wants to retire within 6 months. Willing to stay on for 3-month transition.',
+    flags: { singleSupplier: true }
+  };
+  wizardStep = 1;
+  const result = analyze(wizardData);
+  const deal = { id: uid(), createdAt: new Date().toISOString(), input: { ...wizardData }, result };
+  deals.unshift(deal);
+  saveDeals(); updateNavCount();
+  showLoadingThenReport(deal);
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+updateNavCount();
+renderMain();
+</script>
+</body>
+</html>
